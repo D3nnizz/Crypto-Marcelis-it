@@ -72,7 +72,7 @@
         </li>
         <li>
           <h3>Ontwerp</h3>
-          <p>Wij werken uw voorwaarden uit tot vaste regels. Is iets onduidelijk of ontbreekt er iets, dan bespreken wij dat met u.</p>
+          <p>Wij werken uw voorwaarden uit tot vaste regels. Is iets onduidelijk, dan vragen wij het u. De keuze van de voorwaarden blijft altijd bij u.</p>
         </li>
         <li>
           <h3>Bouw</h3>
@@ -83,6 +83,20 @@
           <p>Wij controleren of het systeem de regels goed uitvoert, onder andere op koersen uit het verleden. Zo’n test laat zien hoe het systeem werkt, niet wat het gaat opleveren.</p>
         </li>
       </ol>
+    </section>
+
+    <section class="sectie binnen" aria-labelledby="grenzen">
+      <h2 id="grenzen">Wij bouwen software, u beslist</h2>
+      <div class="kolommen">
+        <div>
+          <h3>Wat u zelf doet</h3>
+          <p>U bepaalt de voorwaarden. U zet het systeem zelf aan en uit, op uw eigen account en met uw eigen API-sleutels.</p>
+        </div>
+        <div>
+          <h3>Wat wij niet doen</h3>
+          <p>Wij adviseren niet over wat u koopt of verkoopt, handelen niet namens u en beheren geen geld, crypto of API-sleutels van klanten.</p>
+        </div>
+      </div>
     </section>
 
     <section class="sectie binnen" aria-labelledby="technieken">
@@ -119,7 +133,8 @@
       <article class="dienst" id="stobb">
         <h3>StoBB-indicator</h3>
         <div>
-          <p>Een voorbeeldscript voor TradingView. Het markeert candles die aan alle voorwaarden van de StoBB-strategie voldoen. Het plaatst geen orders.</p>
+          <p>Een voorbeeldscript voor TradingView, dat laat zien hoe wij voorwaarden omzetten in code. Het markeert candles die aan alle ingestelde voorwaarden voldoen. Het plaatst geen orders en verstuurt geen meldingen.</p>
+          <p>Een markering is geen aanbeveling om te kopen of te verkopen en zegt niets over de koers daarna.</p>
           <ul class="onderwerpen">
             <li>Slotkoers onder de onderste Bollinger Band</li>
             <li>Stochastic K en D onder 20</li>
@@ -129,6 +144,8 @@
           <details class="script">
             <summary>Bekijk het script</summary>
             <pre tabindex="0" aria-label="Pine Script van de StoBB-indicator"><code>//@version=6
+// Technisch voorbeeld van Marcelis.it. Geen financieel advies en geen aanbeveling
+// om te kopen of te verkopen. Een markering zegt niets over de koers daarna.
 indicator("StoBB voorbeeld", overlay = true)
 
 // Instellingen
@@ -137,7 +154,7 @@ bbFactor     = input.float(2.0, "Bollinger Bands: standaarddeviatie", minval = 0
 minBreedte   = input.float(1.5, "Minimale bandbreedte (%)", minval = 0.0, step = 0.1)
 stochLengte  = input.int(14, "Stochastic: lengte", minval = 1)
 stochDemping = input.int(3, "Stochastic: demping van D", minval = 1)
-oversold     = input.float(20.0, "Stochastic: oversold-grens", minval = 0.0, maxval = 100.0)
+grens        = input.float(20.0, "Stochastic: grens", minval = 0.0, maxval = 100.0)
 
 // Bollinger Bands en de breedte als percentage van de middenlijn
 [midden, boven, onder] = ta.bb(close, bbLengte, bbFactor)
@@ -148,15 +165,14 @@ k = ta.stoch(close, high, low, stochLengte)
 d = ta.sma(k, stochDemping)
 
 // Alle voorwaarden samen, pas beoordeeld als de candle is gesloten
-voldoet = close &lt; onder and k &lt; oversold and d &lt; oversold and breedte &gt;= minBreedte
-signaal = voldoet and barstate.isconfirmed
+voldoet = close &lt; onder and k &lt; grens and d &lt; grens and breedte &gt;= minBreedte
+markeer = voldoet and barstate.isconfirmed
 
-// Weergave en melding
+// Weergave
 plot(midden, "Middenlijn", color = color.gray)
 plot(boven, "Bovenste band", color = color.blue)
 plot(onder, "Onderste band", color = color.blue)
-plotshape(signaal, "Voldoet aan StoBB", style = shape.triangleup, location = location.belowbar, color = color.blue, size = size.small)
-alertcondition(signaal, "StoBB", "De koers voldoet aan de StoBB-voorwaarden")</code></pre>
+plotshape(markeer, "Voldoet aan de voorwaarden", style = shape.circle, location = location.abovebar, color = color.gray, size = size.tiny)</code></pre>
           </details>
         </div>
       </article>
